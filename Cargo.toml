@@ -1,0 +1,39 @@
+[package]
+name = "sail-wasm"
+version = "0.1.0"
+edition = "2021"
+description = "In-browser (wasm32) Spark Connect plan execution by reusing LakeSail's Rust crates. Decode a spark.connect.Plan, resolve+execute via DataFusion, return Arrow IPC."
+license = "Apache-2.0"
+
+# cdylib -> the .wasm + JS glue that wasm-pack emits.
+# rlib   -> lets you `cargo test` the same code natively (off-wasm) while iterating.
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+# --- The whole point: reuse Sail's mapping/execution. Pinned by tag; CI rewrites the tag. ---
+# NOTE: `default-features = false` is a guess to drop the server/tonic/tokio networking
+# features that will not compile to wasm32. You will almost certainly need to tune these
+# feature lists after the first `cargo build` (see README "Feasibility gate").
+sail-plan = { git = "https://github.com/lakehq/sail", tag = "v0.0.0", default-features = false }
+sail-spark-connect = { git = "https://github.com/lakehq/sail", tag = "v0.0.0", default-features = false }
+
+# DataFusion drives execution. It is known to compile to wasm32-unknown-unknown.
+# Keep the version aligned with whatever Sail depends on (cargo will unify; if it cannot,
+# the build error tells you the required version).
+datafusion = { version = "*", default-features = false }
+arrow = { version = "*", default-features = false, features = ["ipc"] }
+
+prost = "0.13"            # decode the spark.connect.Plan protobuf bytes
+wasm-bindgen = "0.2"
+wasm-bindgen-futures = "0.4"
+console_error_panic_hook = "0.1"
+
+# wasm32 needs the browser RNG shim; without this many transitive deps fail to build.
+getrandom = { version = "0.2", features = ["js"] }
+
+[profile.release]
+opt-level = "z"          # optimize for size (wasm download)
+lto = true
+codegen-units = 1
+panic = "abort"

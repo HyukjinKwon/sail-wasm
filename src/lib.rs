@@ -110,3 +110,36 @@ fn encode_ipc_stream(batches: &[RecordBatch]) -> Result<Vec<u8>, String> {
 fn js_err<E: std::fmt::Display>(ctx: &'static str) -> impl Fn(E) -> JsValue {
     move |e| JsValue::from_str(&format!("{ctx}: {e}"))
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use datafusion::arrow::array::Int32Array;
+    use datafusion::arrow::datatypes::{DataType, Field, Schema};
+    use datafusion::arrow::ipc::reader::StreamReader;
+
+    /// No batches -> no IPC stream (a schema-less stream would be invalid anyway).
+    #[test]
+    fn empty_batches_produce_empty_buffer() {
+        assert!(encode_ipc_stream(&[]).unwrap().is_empty());
+    }
+
+    /// A batch encoded to the IPC stream must decode back to the same schema and rows.
+    #[test]
+    fn batch_round_trips_through_ipc_stream() {
+        let schema = Arc::new(Schema::new(vec![Field::new("a", DataType::Int32, false)]));
+        let batch = RecordBatch::try_new(
+            schema.clone(),
+            vec![Arc::new(Int32Array::from(vec![1, 2, 3]))],
+        )
+        .unwrap();
+
+        let bytes = encode_ipc_stream(std::slice::from_ref(&batch)).unwrap();
+        assert!(!bytes.is_empty());
+
+        let mut reader = StreamReader::try_new(std::io::Cursor::new(bytes), None).unwrap();
+        let decoded = reader.next().unwrap().unwrap();
+        assert_eq!(decoded.schema(), schema);
+        assert_eq!(decoded.num_rows(), 3);
+    }
+}

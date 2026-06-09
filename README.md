@@ -1,17 +1,18 @@
 # sail-wasm
 
-Run **PySpark in the browser** with no JVM and no backend, by reusing
+Run **Spark Connect plans in the browser** with no JVM and no backend, by reusing
 [LakeSail](https://github.com/lakehq/sail)'s Rust crates compiled to `wasm32`.
 
 This repo does **not** modify Sail. It depends on Sail's public crates, adds a tiny
 `execute_plan(bytes) -> arrow` entry point, and ships the resulting `.wasm` as a GitHub
-Release. The PySpark Connect client (running in Pyodide/JupyterLite) sends a serialized
-`spark.connect.Plan`; this wasm decodes it, executes it via DataFusion, and returns Arrow.
+Release. Any Spark Connect client — PySpark, or the Scala / Go / Rust Connect clients —
+produces a serialized `spark.connect.Plan`. Hand those bytes to this wasm: it decodes the
+plan, executes it via DataFusion, and returns Arrow IPC. The client language and the host
+(browser, Pyodide/JupyterLite, Node, any wasm runtime) don't matter — only the plan bytes do.
 
 ```
-JupyterLite / Pyodide
-  stock pyspark client
-   -> in-memory ChannelBuilder (no grpcio)          [lives in / next to Apache Spark]
+any Spark Connect client  (PySpark / Scala / Go / Rust ...)
+  -> serialized spark.connect.Plan  (protobuf bytes)
    -> execute_plan(plan_proto_bytes) -> arrow_ipc    [this repo, wasm]
         decode spark.connect.Plan (prost)
         -> spec::Plan            (sail-spark-connect)   <-- the one symbol to bind

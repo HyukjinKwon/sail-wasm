@@ -1,0 +1,11 @@
+sail-wasm
+Copyright 2026 Hyukjin Kwon
+
+This product is licensed under the Apache License, Version 2.0 (see the LICENSE file).
+
+This product depends on software developed by third parties, including:
+
+  - LakeSail (https://github.com/lakehq/sail), Apache License 2.0
+  - Apache DataFusion and Apache Arrow (https://arrow.apache.org), Apache License 2.0
+
+The Apache Spark and Sail projects are licensed under the Apache License 2.0.

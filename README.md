@@ -72,16 +72,3 @@ Browser loading notes (see `examples/loader.js`):
   which sets CORS + correct content-type — but jsDelivr's `/gh/` serves files committed at a
   git tag, so you'd also commit `pkg/` at the tag (or use GitHub Pages instead).
 - Build DataFusion **single-threaded** to avoid needing COOP/COEP headers on the docs page.
-
-## The other half (not in this repo)
-
-The PySpark client must stop hard-importing `grpcio` (absent in Pyodide). Either:
-- an external Pyodide adapter that shims `grpc` in `sys.modules` + injects a custom
-  `channelBuilder(...)` (zero changes to Apache Spark, but fragile), or
-- a small upstream change making the Connect client transport pluggable (robust).
-
-That change + this wasm + a JupyterLite page = PySpark running entirely in the browser.
-
-## License
-
-Apache-2.0 (matches Apache Spark and Sail).

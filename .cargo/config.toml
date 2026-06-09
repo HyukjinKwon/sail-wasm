@@ -1,0 +1,4 @@
+# getrandom 0.3 refuses to build for wasm32 unless told which backend to use. Scope the
+# cfg to the wasm target so native `cargo test` keeps the default OS RNG backend.
+[target.wasm32-unknown-unknown]
+rustflags = ['--cfg', 'getrandom_backend="wasm_js"']

@@ -30,7 +30,11 @@ wasm-bindgen-futures = "0.4"
 console_error_panic_hook = "0.1"
 
 # wasm32 needs the browser RNG shim; without this many transitive deps fail to build.
+# Sail's graph pulls in BOTH getrandom 0.2 and 0.3 (separate crates), so pin the wasm
+# backend feature on each. 0.3 ALSO needs `--cfg getrandom_backend="wasm_js"`, set for the
+# wasm target in .cargo/config.toml.
 getrandom = { version = "0.2", features = ["js"] }
+getrandom_03 = { package = "getrandom", version = "0.3", features = ["wasm_js"] }
 
 [profile.release]
 opt-level = "z"          # optimize for size (wasm download)

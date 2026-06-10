@@ -1,8 +1,8 @@
 name: ci
 
-# The feasibility gate, on every change: resolve the latest Sail release, pin the deps to
-# it, then native-test + wasm-build. This answers "does the spike still compile against
-# Sail?" per-commit, instead of waiting for the daily release cron.
+# Build the wasm package and run the conversion test in a real wasm runtime (node),
+# on every change. The Sail crates come from a pinned fork commit (see Cargo.toml), so
+# there is no tag to resolve here.
 on:
   push:
     branches: [main]
@@ -18,30 +18,20 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Resolve latest Sail release tag
-        id: sail
-        run: echo "tag=$(gh api repos/lakehq/sail/releases/latest --jq .tag_name)" >> "$GITHUB_OUTPUT"
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Pin sail crates to the latest tag
-        run: |
-          tag="${{ steps.sail.outputs.tag }}"
-          sed -i -E "s|(github.com/lakehq/sail\", tag = )\"[^\"]*\"|\1\"${tag}\"|g" Cargo.toml
-          grep -A1 sail- Cargo.toml || true
-
       - name: Install protoc
         # Sail's crates compile .proto files via prost-build at build time.
         run: sudo apt-get update && sudo apt-get install -y protobuf-compiler
 
-      - name: Install Rust + wasm toolchain
+      - name: Install Rust + wasm target
         run: |
           rustup toolchain install stable --profile minimal
           rustup target add wasm32-unknown-unknown
-          curl https://rustwasm.github.io/wasm-pack/installer/init.sh -sSf | sh
 
-      - name: cargo test (native)
-        run: cargo test --locked --verbose || cargo test --verbose
+      - name: Install wasm-pack
+        run: curl https://rustwasm.github.io/wasm-pack/installer/init.sh -sSf | sh
 
-      - name: wasm-pack build (the feasibility gate)
+      - name: Build wasm package
         run: wasm-pack build --target web --release
+
+      - name: Test the conversion in a wasm runtime
+        run: wasm-pack test --node

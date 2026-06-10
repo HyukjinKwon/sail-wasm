@@ -30,8 +30,9 @@ export async function ensureReady() {
 }
 
 // planBytes: Uint8Array of a serialized spark.connect.Plan.
-// returns:   Uint8Array of an Arrow IPC stream.
-export async function runPlan(planBytes) {
+// returns:   string — the converted Sail spec::QueryPlan (debug-rendered).
+// (Execution -> Arrow IPC is a future milestone; this build decodes + converts only.)
+export async function convertPlan(planBytes) {
   await ensureReady();
-  return mod.execute_plan(planBytes);
+  return mod.convert_plan(planBytes);
 }

@@ -2,7 +2,7 @@
 name = "sail-wasm"
 version = "0.1.0"
 edition = "2021"
-description = "In-browser (wasm32) Spark Connect plan execution by reusing LakeSail's Rust crates. Decode a spark.connect.Plan, resolve+execute via DataFusion, return Arrow IPC."
+description = "In-browser (wasm32) Spark Connect plan decoding by reusing LakeSail's Rust crates. Decode a spark.connect.Plan and convert it to Sail's spec::QueryPlan."
 license = "Apache-2.0"
 
 # cdylib -> the .wasm + JS glue that wasm-pack emits.
@@ -11,30 +11,28 @@ license = "Apache-2.0"
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
-# --- The whole point: reuse Sail's mapping/execution. Pinned by tag; CI rewrites the tag. ---
-# NOTE: `default-features = false` is a guess to drop the server/tonic/tokio networking
-# features that will not compile to wasm32. You will almost certainly need to tune these
-# feature lists after the first `cargo build` (see README "Feasibility gate").
-sail-plan = { git = "https://github.com/lakehq/sail", tag = "v0.0.0", default-features = false }
-sail-spark-connect = { git = "https://github.com/lakehq/sail", tag = "v0.0.0", default-features = false }
+# Reuse Sail's Connect-proto -> spec::Plan conversion, from a Sail fork that adds wasm32
+# support (the gRPC server, distributed executor, Python UDF, and cloud object-store crates
+# are gated off behind cfg(target_arch="wasm32")). Pinned to a commit for reproducibility.
+sail-common = { git = "https://github.com/HyukjinKwon/sail", rev = "a20f7c44e4912adbc8052ea3e6abf4547ab7e8a7" }
+sail-spark-connect = { git = "https://github.com/HyukjinKwon/sail", rev = "a20f7c44e4912adbc8052ea3e6abf4547ab7e8a7" }
 
-# DataFusion drives execution. It is known to compile to wasm32-unknown-unknown.
-# Keep the version aligned with whatever Sail depends on (cargo will unify; if it cannot,
-# the build error tells you the required version).
-datafusion = { version = "*", default-features = false }
-arrow = { version = "*", default-features = false, features = ["ipc"] }
-
-prost = "0.13"            # decode the spark.connect.Plan protobuf bytes
+prost = "0.14"            # decode the spark.connect.Plan protobuf bytes (match Sail's prost)
 wasm-bindgen = "0.2"
-wasm-bindgen-futures = "0.4"
 console_error_panic_hook = "0.1"
 
-# wasm32 needs the browser RNG shim; without this many transitive deps fail to build.
-# Sail's graph pulls in BOTH getrandom 0.2 and 0.3 (separate crates), so pin the wasm
-# backend feature on each. 0.3 ALSO needs `--cfg getrandom_backend="wasm_js"`, set for the
-# wasm target in .cargo/config.toml.
-getrandom = { version = "0.2", features = ["js"] }
-getrandom_03 = { package = "getrandom", version = "0.3", features = ["wasm_js"] }
+# wasm32 needs the browser RNG backend for getrandom 0.3 (pulled transitively).
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+getrandom = { version = "0.3", features = ["wasm_js"] }
+
+[dev-dependencies]
+wasm-bindgen-test = "0.3"
+
+# parquet-variant 58.1.0 has 64-bit-only compile-time size assertions that fail to
+# const-eval on wasm32 (32-bit pointers). The vendored copy gates them to 64-bit targets.
+# Declared here (not just in the fork) because [patch] does not transit dependencies.
+[patch.crates-io]
+parquet-variant = { path = "vendor/parquet-variant" }
 
 [profile.release]
 opt-level = "z"          # optimize for size (wasm download)

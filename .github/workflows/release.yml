@@ -1,14 +1,13 @@
 name: build-and-release
 
-# Poll LakeSail for new releases (you cannot get a webhook from a repo you do not own),
-# build the wasm against the new tag, and publish it as a GitHub Release.
+# Build the wasm package and publish it as a GitHub Release. The Sail crates are pinned to
+# a fork commit in Cargo.toml, so this is a manual release (no upstream tag polling). Bump
+# the package version in Cargo.toml, then run this workflow.
 on:
-  schedule:
-    - cron: "0 6 * * *"   # daily
-  workflow_dispatch: {}    # manual run button (use this for the very first build)
+  workflow_dispatch: {}
 
 permissions:
-  contents: write          # needed to create releases (and to commit tagged artifacts for jsDelivr, if you enable that)
+  contents: write          # needed to create releases
 
 jobs:
   build-and-release:
@@ -16,60 +15,32 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Resolve latest Sail release tag
-        id: sail
-        run: echo "tag=$(gh api repos/lakehq/sail/releases/latest --jq .tag_name)" >> "$GITHUB_OUTPUT"
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Skip if this tag is already released here
-        id: check
-        run: |
-          if gh release view "${{ steps.sail.outputs.tag }}" >/dev/null 2>&1; then
-            echo "exists=true" >> "$GITHUB_OUTPUT"
-            echo "Already built ${{ steps.sail.outputs.tag }} — nothing to do."
-          else
-            echo "exists=false" >> "$GITHUB_OUTPUT"
-          fi
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Read package version
+        id: ver
+        run: echo "version=$(grep -m1 '^version' Cargo.toml | sed -E 's/.*\"(.*)\".*/\1/')" >> "$GITHUB_OUTPUT"
 
       - name: Install protoc
-        if: steps.check.outputs.exists == 'false'
-        # Sail's crates compile .proto files via prost-build at build time.
         run: sudo apt-get update && sudo apt-get install -y protobuf-compiler
 
       - name: Install Rust + wasm toolchain
-        if: steps.check.outputs.exists == 'false'
         run: |
           rustup toolchain install stable --profile minimal
           rustup target add wasm32-unknown-unknown
           curl https://rustwasm.github.io/wasm-pack/installer/init.sh -sSf | sh
 
-      - name: Pin sail crates to the new tag
-        if: steps.check.outputs.exists == 'false'
-        run: |
-          tag="${{ steps.sail.outputs.tag }}"
-          # Rewrite every `tag = "..."` for the sail git deps in Cargo.toml.
-          sed -i -E "s|(github.com/lakehq/sail\", tag = )\"[^\"]*\"|\1\"${tag}\"|g" Cargo.toml
-          cat Cargo.toml | grep -A1 sail- || true
-
-      - name: Build wasm (the feasibility gate)
-        if: steps.check.outputs.exists == 'false'
+      - name: Build wasm package
         run: |
           wasm-pack build --target web --release
-          # Optional size shrink (ignore if wasm-opt is unavailable).
-          command -v wasm-opt >/dev/null && wasm-opt -Oz pkg/sail_wasm_bg.wasm -o pkg/sail_wasm_bg.wasm || true
           ls -lh pkg/
 
       - name: Publish GitHub Release with the wasm artifacts
-        if: steps.check.outputs.exists == 'false'
         run: |
-          gh release create "${{ steps.sail.outputs.tag }}" \
+          tag="v${{ steps.ver.outputs.version }}"
+          gh release create "$tag" \
             pkg/sail_wasm_bg.wasm \
             pkg/sail_wasm.js \
             pkg/sail_wasm.d.ts \
-            --title "sail-wasm ${{ steps.sail.outputs.tag }}" \
-            --notes "Built against lakehq/sail ${{ steps.sail.outputs.tag }}. Load in-browser via the asset URLs below."
+            --title "sail-wasm $tag" \
+            --notes "In-browser Spark Connect plan conversion (decode spark.connect.Plan -> spec::QueryPlan), built against the wasm-enabled Sail fork. Load via the asset URLs below."
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

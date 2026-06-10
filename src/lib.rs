@@ -44,24 +44,57 @@ mod tests {
     use super::*;
     use wasm_bindgen_test::wasm_bindgen_test;
 
-    /// A `spark.connect.Plan` whose root is a SQL relation should convert without error.
+    /// Wrap a root relation into a serialized `spark.connect.Plan`.
+    fn root_plan_bytes(rel_type: sc::relation::RelType) -> Vec<u8> {
+        sc::Plan {
+            op_type: Some(sc::plan::OpType::Root(sc::Relation {
+                common: None,
+                rel_type: Some(rel_type),
+            })),
+        }
+        .encode_to_vec()
+    }
+
+    /// A plan whose root is a SQL relation converts without error.
     /// Runs in the real wasm runtime via `wasm-pack test --node`.
     #[wasm_bindgen_test]
     fn converts_a_sql_plan() {
-        let plan = sc::Plan {
-            op_type: Some(sc::plan::OpType::Root(sc::Relation {
-                common: None,
-                rel_type: Some(sc::relation::RelType::Sql(sc::Sql {
-                    query: "SELECT 1 AS a".to_string(),
-                    args: Default::default(),
-                    pos_args: Default::default(),
-                    named_arguments: Default::default(),
-                    pos_arguments: Default::default(),
-                })),
-            })),
-        };
-        let bytes = plan.encode_to_vec();
+        let bytes = root_plan_bytes(sc::relation::RelType::Sql(sc::Sql {
+            query: "SELECT 1 AS a".to_string(),
+            args: Default::default(),
+            pos_args: Default::default(),
+            named_arguments: Default::default(),
+            pos_arguments: Default::default(),
+        }));
         let rendered = convert_plan(&bytes).expect("conversion should succeed");
+        assert!(rendered.contains("Sql") || !rendered.is_empty());
+    }
+
+    /// A plan whose root is a relational `Range` converts without error.
+    #[wasm_bindgen_test]
+    fn converts_a_range_plan() {
+        let bytes = root_plan_bytes(sc::relation::RelType::Range(sc::Range {
+            start: Some(0),
+            end: 10,
+            step: 1,
+            num_partitions: None,
+        }));
+        let rendered = convert_plan(&bytes).expect("range conversion should succeed");
         assert!(!rendered.is_empty());
+    }
+
+    /// A plan with no root relation is invalid and should error, not panic.
+    #[wasm_bindgen_test]
+    fn rejects_empty_plan() {
+        let bytes = sc::Plan { op_type: None }.encode_to_vec();
+        assert!(convert_plan(&bytes).is_err());
+    }
+
+    /// Bytes that are not a valid `spark.connect.Plan` should error, not panic.
+    #[wasm_bindgen_test]
+    fn rejects_garbage_bytes() {
+        // A wire-type/field that doesn't match the Plan schema -> decode error.
+        let garbage = [0xffu8, 0xff, 0xff, 0xff, 0x0f];
+        assert!(convert_plan(&garbage).is_err());
     }
 }

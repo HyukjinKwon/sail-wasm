@@ -1,43 +1,59 @@
 # sail-wasm
 
-A proof-of-concept that decodes **Spark Connect plans in the browser** with no JVM and no
+A proof-of-concept that **runs Spark Connect plans in the browser** with no JVM and no
 backend, by reusing [LakeSail](https://github.com/lakehq/sail)'s Rust crates compiled to
 `wasm32`.
 
 Any Spark Connect client (PySpark, or the Scala / Go / Rust Connect clients) produces a
-serialized `spark.connect.Plan`. Hand those bytes to this wasm and it decodes the plan and
-converts it to Sail's internal `spec::QueryPlan`, entirely in the browser (or any wasm host:
-Pyodide/JupyterLite, Node, any runtime). The client language does not matter, only the plan
-bytes do.
+serialized `spark.connect.Plan`. Hand those bytes to this wasm and it decodes the plan,
+converts it to Sail's internal `spec::Plan`, resolves and executes it via DataFusion, and
+returns the result as Arrow IPC, entirely in the browser (or any wasm host: Pyodide/
+JupyterLite, Node, any runtime). The client language does not matter, only the plan bytes do.
 
 ```
 any Spark Connect client  (PySpark / Scala / Go / Rust ...)
   -> serialized spark.connect.Plan  (protobuf bytes)
-   -> convert_plan(plan_proto_bytes) -> spec::QueryPlan    [this repo, wasm]
+   -> execute_plan(plan_proto_bytes) -> Arrow IPC          [this repo, wasm]
         decode spark.connect.Plan (prost)
-        -> spec::QueryPlan       (sail-spark-connect, runs in wasm)
+        -> spec::Plan                  (sail-spark-connect)
+        -> resolve_and_execute_plan    (sail-plan -> DataFusion)
+        -> collect RecordBatches -> Arrow IPC stream
 ```
 
 ## What works
 
-`convert_plan(bytes) -> string` decodes a `spark.connect.Plan` and returns the converted
-`spec::QueryPlan` (debug-rendered). A wasm-runtime test suite (`wasm-pack test --node`)
-exercises it end to end on SQL and relational plans.
+Two entry points, both exercised by a wasm-runtime test suite (`wasm-pack test --node --release`):
 
-This is a POC / demo. It proves that Sail's Connect-proto to `spec::Plan` conversion compiles
-to `wasm32` and runs in the browser, reusing Sail's crates with **no change to the conversion
-logic**. The only fork changes are `cfg`-gating and feature-scoping: the gRPC server, the
-distributed executor, the Python UDF layer (pyo3), and cloud object-store backends are gated
-behind `cfg(not(target_arch = "wasm32"))`; on wasm, `datafusion` uses a minimal feature set
-(no compression/parquet/avro C codecs), `getrandom` uses its browser backend, and
-`parquet-variant`'s 64-bit-only size assertions are gated to 64-bit targets. Native Sail
+- `convert_plan(bytes) -> string` : decode + convert to `spec::QueryPlan` (debug-rendered).
+- `execute_plan(bytes) -> Uint8Array` : decode + convert + resolve + execute, returning Arrow
+  IPC. Tested on `SELECT 1`, scalar arithmetic, and `spark.range(...)`.
+
+This is a POC / demo. It reuses Sail's crates with **no change to the conversion or execution
+logic** — the only fork changes are `cfg`-gating and feature-scoping for `wasm32`. Native Sail
 builds are unchanged. The fork lives at
-[`HyukjinKwon/sail@wasm-connect-convert`](https://github.com/HyukjinKwon/sail/tree/wasm-connect-convert)
-and the `sail-*` deps in `Cargo.toml` are pinned to a commit there.
+[`HyukjinKwon/sail@wasm-connect-convert`](https://github.com/HyukjinKwon/sail/tree/wasm-connect-convert);
+the `sail-*` deps in `Cargo.toml` are pinned to a commit there.
 
-Actually executing the converted plan (`sail-plan::resolve_and_execute_plan` to DataFusion to
-Arrow) is a possible next step. It needs the Python UDF layer gated out of the executor too,
-which is a larger fork change and is not done here.
+### Limitations (what the wasm build leaves out)
+
+These features depend on crates that don't compile to `wasm32` and are gated off; a plan that
+needs one returns an error at runtime rather than crashing:
+
+- **Python UDFs / UDTFs** — `pyo3` embeds a CPython interpreter (no wasm).
+- **Cloud / file I/O** — cloud object stores (S3/GCS/Azure pull `ring`/`reqwest` TLS), and the
+  Avro/Parquet/Python file formats (C codecs / pyo3). In-memory and computed plans are fine.
+- **Multi-partition operators** (e.g. `UNION ALL`, shuffles) — DataFusion spawns tokio tasks
+  for these, which the single-threaded wasm runtime can't do. The session pins
+  `target_partitions = 1`; single-partition plans (projection, filter, arithmetic, range)
+  execute fine.
+- **The distributed executor and gRPC server** — not needed in-browser.
+
+How the fork achieves this: the gRPC server, distributed executor, Python UDF layer, and
+cloud backends are gated behind `cfg(not(target_arch = "wasm32"))`; on wasm, `datafusion` uses
+a minimal feature set (no compression/parquet/avro C codecs), `object_store` drops its cloud
+backends, `tonic` is codegen-only (no transport), `getrandom` uses its browser backend,
+`comfy-table` drops `crossterm`, and `parquet-variant`'s 64-bit-only size assertions are gated
+to 64-bit targets.
 
 ## Build
 
@@ -45,9 +61,12 @@ which is a larger fork change and is not done here.
 rustup target add wasm32-unknown-unknown
 cargo install wasm-pack   # or: brew install wasm-pack
 
-wasm-pack build --target web --release   # -> pkg/
-wasm-pack test --node                    # runs the conversion tests in a wasm runtime
+wasm-pack build --target web --release      # -> pkg/
+wasm-pack test --node --release             # runs conversion + execution tests in wasm
 ```
+
+(`--release` is required for the tests: the debug build bundles unoptimized DataFusion and
+exceeds Node's 1 GB WebAssembly module limit.)
 
 Sail's crates compile `.proto` files at build time, so you need `protoc`
 (`brew install protobuf` or `apt-get install protobuf-compiler`). To move to a newer Sail,

@@ -1,41 +1,60 @@
 [package]
 name = "sail-wasm"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2021"
-description = "In-browser (wasm32) Spark Connect plan decoding by reusing LakeSail's Rust crates. Decode a spark.connect.Plan and convert it to Sail's spec::QueryPlan."
+description = "In-browser (wasm32) Spark Connect plan execution by reusing LakeSail's Rust crates. Decode a spark.connect.Plan, convert to spec::Plan, resolve + execute via DataFusion, return Arrow IPC."
 license = "Apache-2.0"
 
-# cdylib -> the .wasm + JS glue that wasm-pack emits.
-# rlib   -> lets you `cargo test` the same code natively (off-wasm) while iterating.
 [lib]
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
-# Reuse Sail's Connect-proto -> spec::Plan conversion, from a Sail fork that adds wasm32
-# support (the gRPC server, distributed executor, Python UDF, and cloud object-store crates
-# are gated off behind cfg(target_arch="wasm32")). Pinned to a commit for reproducibility.
-sail-common = { git = "https://github.com/HyukjinKwon/sail", rev = "a20f7c44e4912adbc8052ea3e6abf4547ab7e8a7" }
-sail-spark-connect = { git = "https://github.com/HyukjinKwon/sail", rev = "a20f7c44e4912adbc8052ea3e6abf4547ab7e8a7" }
+# Sail fork with wasm32 support (conversion + executor). Pinned to a commit.
+sail-common = { git = "https://github.com/HyukjinKwon/sail", rev = "af4fe206d830af03d8ca5f26ad28e6c570eaa9d0" }
+sail-common-datafusion = { git = "https://github.com/HyukjinKwon/sail", rev = "af4fe206d830af03d8ca5f26ad28e6c570eaa9d0" }
+sail-spark-connect = { git = "https://github.com/HyukjinKwon/sail", rev = "af4fe206d830af03d8ca5f26ad28e6c570eaa9d0" }
+sail-plan = { git = "https://github.com/HyukjinKwon/sail", rev = "af4fe206d830af03d8ca5f26ad28e6c570eaa9d0" }
+sail-catalog = { git = "https://github.com/HyukjinKwon/sail", rev = "af4fe206d830af03d8ca5f26ad28e6c570eaa9d0" }
+sail-catalog-memory = { git = "https://github.com/HyukjinKwon/sail", rev = "af4fe206d830af03d8ca5f26ad28e6c570eaa9d0" }
+sail-logical-plan = { git = "https://github.com/HyukjinKwon/sail", rev = "af4fe206d830af03d8ca5f26ad28e6c570eaa9d0" }
+sail-physical-plan = { git = "https://github.com/HyukjinKwon/sail", rev = "af4fe206d830af03d8ca5f26ad28e6c570eaa9d0" }
 
-prost = "0.14"            # decode the spark.connect.Plan protobuf bytes (match Sail's prost)
+async-trait = "0.1"
+prost = "0.14"
 wasm-bindgen = "0.2"
+wasm-bindgen-futures = "0.4"
 console_error_panic_hook = "0.1"
 
-# wasm32 needs the browser RNG backend for getrandom 0.3 (pulled transitively).
+# datafusion for SessionContext / collect / Arrow IPC. Feature set MUST match the fork
+# crates' wasm datafusion so cargo unifies to one (no compression/parquet/avro C codecs).
 [target.'cfg(target_arch = "wasm32")'.dependencies]
 getrandom = { version = "0.3", features = ["wasm_js"] }
+getrandom_02 = { package = "getrandom", version = "0.2", features = ["js"] }
+getrandom_04 = { package = "getrandom", version = "0.4", features = ["wasm_js"] }
+datafusion = { version = "53.1.0", default-features = false, features = [
+    "nested_expressions",
+    "crypto_expressions",
+    "datetime_expressions",
+    "encoding_expressions",
+    "regex_expressions",
+    "string_expressions",
+    "unicode_expressions",
+    "serde",
+    "recursive_protection",
+] }
+
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+datafusion = "53.1.0"
 
 [dev-dependencies]
 wasm-bindgen-test = "0.3"
 
-# parquet-variant 58.1.0 has 64-bit-only compile-time size assertions that fail to
-# const-eval on wasm32 (32-bit pointers). The vendored copy gates them to 64-bit targets.
-# Declared here (not just in the fork) because [patch] does not transit dependencies.
 [patch.crates-io]
 parquet-variant = { path = "vendor/parquet-variant" }
 
 [profile.release]
-opt-level = "z"          # optimize for size (wasm download)
-lto = true
+opt-level = "z"
+# LTO is disabled: with the full datafusion executor it triggers a wasm LTO linker error
+# ("Invalid Wasm linking symbol"), and opt-level="z" already does most of the size shrinking.
+lto = false
 codegen-units = 1
-panic = "abort"

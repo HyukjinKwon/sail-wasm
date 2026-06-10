@@ -1,8 +1,8 @@
 name: ci
 
-# Build the wasm package and run the conversion test in a real wasm runtime (node),
-# on every change. The Sail crates come from a pinned fork commit (see Cargo.toml), so
-# there is no tag to resolve here.
+# Build the wasm package and run the conversion + execution tests in a real wasm runtime
+# (node), on every change. The Sail crates come from a pinned fork commit (see Cargo.toml),
+# so there is no tag to resolve here.
 on:
   push:
     branches: [main]
@@ -33,5 +33,7 @@ jobs:
       - name: Build wasm package
         run: wasm-pack build --target web --release
 
-      - name: Test the conversion in a wasm runtime
-        run: wasm-pack test --node
+      - name: Test conversion + execution in a wasm runtime
+        # --release is required: the debug test binary bundles unoptimized DataFusion and
+        # exceeds Node's 1 GB WebAssembly module limit.
+        run: wasm-pack test --node --release

@@ -1524,7 +1524,6 @@ version = "7.2.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "958c5d6ecf1f214b4c2bbbbf6ab9523a864bd136dcf71a7e8904799acfe1ad47"
 dependencies = [
- "crossterm",
  "unicode-segmentation",
  "unicode-width 0.2.2",
 ]
@@ -1752,29 +1751,6 @@ name = "crossbeam-utils"
 version = "0.8.21"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d0a5c400df2834b80a4c3327b3aad3a4c4cd4de0629063962b03235697506a28"
-
-[[package]]
-name = "crossterm"
-version = "0.29.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d8b9f2e4c67f833b660cdb0a3523065869fb35570177239812ed4c905aeff87b"
-dependencies = [
- "bitflags 2.13.0",
- "crossterm_winapi",
- "document-features",
- "parking_lot",
- "rustix 1.1.4",
- "winapi",
-]
-
-[[package]]
-name = "crossterm_winapi"
-version = "0.9.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "acdd7c62a3665c7f6830a51635d9ac9b23ed385797f70a83bb8bafe9c572ab2b"
-dependencies = [
- "winapi",
-]
 
 [[package]]
 name = "crunchy"
@@ -2756,15 +2732,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "document-features"
-version = "0.2.12"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d4b8a88685455ed29a21542a33abd9cb6510b6b129abadabdcef0f4c55bc8f61"
-dependencies = [
- "litrs",
-]
-
-[[package]]
 name = "downcast"
 version = "0.11.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3283,11 +3250,13 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0de51e6874e94e7bf76d726fc5d13ba782deca734ff60d5bb2fb2607c7406555"
 dependencies = [
  "cfg-if",
+ "js-sys",
  "libc",
  "r-efi 6.0.0",
  "rand_core 0.10.1",
  "wasip2",
  "wasip3",
+ "wasm-bindgen",
 ]
 
 [[package]]
@@ -4778,12 +4747,6 @@ name = "litemap"
 version = "0.8.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "92daf443525c4cce67b150400bc2316076100ce0b3686209eb8cf3c31612e6f0"
-
-[[package]]
-name = "litrs"
-version = "1.0.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "11d3d7f243d5c5a8b9bb5d6dd2b1602c0cb0b9db1621bafc7ed66e35ff9fe092"
 
 [[package]]
 name = "lock_api"
@@ -7138,7 +7101,7 @@ checksum = "9774ba4a74de5f7b1c1451ed6cd5285a32eddb5cccb8cc655a4e50009e06477f"
 [[package]]
 name = "sail-build-scripts"
 version = "0.6.4"
-source = "git+https://github.com/HyukjinKwon/sail?rev=a20f7c44e4912adbc8052ea3e6abf4547ab7e8a7#a20f7c44e4912adbc8052ea3e6abf4547ab7e8a7"
+source = "git+https://github.com/HyukjinKwon/sail?rev=af4fe206d830af03d8ca5f26ad28e6c570eaa9d0#af4fe206d830af03d8ca5f26ad28e6c570eaa9d0"
 dependencies = [
  "lazy_static",
  "prettyplease",
@@ -7153,7 +7116,7 @@ dependencies = [
 [[package]]
 name = "sail-cache"
 version = "0.6.4"
-source = "git+https://github.com/HyukjinKwon/sail?rev=a20f7c44e4912adbc8052ea3e6abf4547ab7e8a7#a20f7c44e4912adbc8052ea3e6abf4547ab7e8a7"
+source = "git+https://github.com/HyukjinKwon/sail?rev=af4fe206d830af03d8ca5f26ad28e6c570eaa9d0#af4fe206d830af03d8ca5f26ad28e6c570eaa9d0"
 dependencies = [
  "chrono",
  "datafusion",
@@ -7167,12 +7130,14 @@ dependencies = [
 [[package]]
 name = "sail-catalog"
 version = "0.6.4"
-source = "git+https://github.com/HyukjinKwon/sail?rev=a20f7c44e4912adbc8052ea3e6abf4547ab7e8a7#a20f7c44e4912adbc8052ea3e6abf4547ab7e8a7"
+source = "git+https://github.com/HyukjinKwon/sail?rev=af4fe206d830af03d8ca5f26ad28e6c570eaa9d0#af4fe206d830af03d8ca5f26ad28e6c570eaa9d0"
 dependencies = [
  "async-trait",
  "datafusion",
  "datafusion-common",
  "datafusion-expr",
+ "getrandom 0.2.17",
+ "getrandom 0.3.4",
  "lazy_static",
  "log",
  "moka",
@@ -7188,7 +7153,7 @@ dependencies = [
 [[package]]
 name = "sail-catalog-glue"
 version = "0.6.4"
-source = "git+https://github.com/HyukjinKwon/sail?rev=a20f7c44e4912adbc8052ea3e6abf4547ab7e8a7#a20f7c44e4912adbc8052ea3e6abf4547ab7e8a7"
+source = "git+https://github.com/HyukjinKwon/sail?rev=af4fe206d830af03d8ca5f26ad28e6c570eaa9d0#af4fe206d830af03d8ca5f26ad28e6c570eaa9d0"
 dependencies = [
  "arrow",
  "async-trait",
@@ -7203,7 +7168,7 @@ dependencies = [
 [[package]]
 name = "sail-catalog-hms"
 version = "0.6.4"
-source = "git+https://github.com/HyukjinKwon/sail?rev=a20f7c44e4912adbc8052ea3e6abf4547ab7e8a7#a20f7c44e4912adbc8052ea3e6abf4547ab7e8a7"
+source = "git+https://github.com/HyukjinKwon/sail?rev=af4fe206d830af03d8ca5f26ad28e6c570eaa9d0#af4fe206d830af03d8ca5f26ad28e6c570eaa9d0"
 dependencies = [
  "arrow",
  "async-trait",
@@ -7226,7 +7191,7 @@ dependencies = [
 [[package]]
 name = "sail-catalog-iceberg"
 version = "0.6.4"
-source = "git+https://github.com/HyukjinKwon/sail?rev=a20f7c44e4912adbc8052ea3e6abf4547ab7e8a7#a20f7c44e4912adbc8052ea3e6abf4547ab7e8a7"
+source = "git+https://github.com/HyukjinKwon/sail?rev=af4fe206d830af03d8ca5f26ad28e6c570eaa9d0#af4fe206d830af03d8ca5f26ad28e6c570eaa9d0"
 dependencies = [
  "async-trait",
  "percent-encoding",
@@ -7246,7 +7211,7 @@ dependencies = [
 [[package]]
 name = "sail-catalog-memory"
 version = "0.6.4"
-source = "git+https://github.com/HyukjinKwon/sail?rev=a20f7c44e4912adbc8052ea3e6abf4547ab7e8a7#a20f7c44e4912adbc8052ea3e6abf4547ab7e8a7"
+source = "git+https://github.com/HyukjinKwon/sail?rev=af4fe206d830af03d8ca5f26ad28e6c570eaa9d0#af4fe206d830af03d8ca5f26ad28e6c570eaa9d0"
 dependencies = [
  "async-trait",
  "dashmap",
@@ -7257,7 +7222,7 @@ dependencies = [
 [[package]]
 name = "sail-catalog-onelake"
 version = "0.6.4"
-source = "git+https://github.com/HyukjinKwon/sail?rev=a20f7c44e4912adbc8052ea3e6abf4547ab7e8a7#a20f7c44e4912adbc8052ea3e6abf4547ab7e8a7"
+source = "git+https://github.com/HyukjinKwon/sail?rev=af4fe206d830af03d8ca5f26ad28e6c570eaa9d0#af4fe206d830af03d8ca5f26ad28e6c570eaa9d0"
 dependencies = [
  "arrow",
  "async-trait",
@@ -7271,7 +7236,7 @@ dependencies = [
 [[package]]
 name = "sail-catalog-system"
 version = "0.6.4"
-source = "git+https://github.com/HyukjinKwon/sail?rev=a20f7c44e4912adbc8052ea3e6abf4547ab7e8a7#a20f7c44e4912adbc8052ea3e6abf4547ab7e8a7"
+source = "git+https://github.com/HyukjinKwon/sail?rev=af4fe206d830af03d8ca5f26ad28e6c570eaa9d0#af4fe206d830af03d8ca5f26ad28e6c570eaa9d0"
 dependencies = [
  "async-trait",
  "datafusion",
@@ -7286,7 +7251,7 @@ dependencies = [
 [[package]]
 name = "sail-catalog-unity"
 version = "0.6.4"
-source = "git+https://github.com/HyukjinKwon/sail?rev=a20f7c44e4912adbc8052ea3e6abf4547ab7e8a7#a20f7c44e4912adbc8052ea3e6abf4547ab7e8a7"
+source = "git+https://github.com/HyukjinKwon/sail?rev=af4fe206d830af03d8ca5f26ad28e6c570eaa9d0#af4fe206d830af03d8ca5f26ad28e6c570eaa9d0"
 dependencies = [
  "arrow",
  "async-trait",
@@ -7309,7 +7274,7 @@ dependencies = [
 [[package]]
 name = "sail-common"
 version = "0.6.4"
-source = "git+https://github.com/HyukjinKwon/sail?rev=a20f7c44e4912adbc8052ea3e6abf4547ab7e8a7#a20f7c44e4912adbc8052ea3e6abf4547ab7e8a7"
+source = "git+https://github.com/HyukjinKwon/sail?rev=af4fe206d830af03d8ca5f26ad28e6c570eaa9d0#af4fe206d830af03d8ca5f26ad28e6c570eaa9d0"
 dependencies = [
  "arrow",
  "arrow-buffer",
@@ -7332,7 +7297,7 @@ dependencies = [
 [[package]]
 name = "sail-common-datafusion"
 version = "0.6.4"
-source = "git+https://github.com/HyukjinKwon/sail?rev=a20f7c44e4912adbc8052ea3e6abf4547ab7e8a7#a20f7c44e4912adbc8052ea3e6abf4547ab7e8a7"
+source = "git+https://github.com/HyukjinKwon/sail?rev=af4fe206d830af03d8ca5f26ad28e6c570eaa9d0#af4fe206d830af03d8ca5f26ad28e6c570eaa9d0"
 dependencies = [
  "arrow-schema",
  "async-trait",
@@ -7370,7 +7335,7 @@ dependencies = [
 [[package]]
 name = "sail-data-source"
 version = "0.6.4"
-source = "git+https://github.com/HyukjinKwon/sail?rev=a20f7c44e4912adbc8052ea3e6abf4547ab7e8a7#a20f7c44e4912adbc8052ea3e6abf4547ab7e8a7"
+source = "git+https://github.com/HyukjinKwon/sail?rev=af4fe206d830af03d8ca5f26ad28e6c570eaa9d0#af4fe206d830af03d8ca5f26ad28e6c570eaa9d0"
 dependencies = [
  "arrow",
  "arrow-pyarrow",
@@ -7387,6 +7352,8 @@ dependencies = [
  "datafusion-datasource-json",
  "datafusion-session",
  "futures",
+ "getrandom 0.2.17",
+ "getrandom 0.3.4",
  "glob",
  "log",
  "object_store",
@@ -7408,7 +7375,7 @@ dependencies = [
 [[package]]
 name = "sail-delta-lake"
 version = "0.6.4"
-source = "git+https://github.com/HyukjinKwon/sail?rev=a20f7c44e4912adbc8052ea3e6abf4547ab7e8a7#a20f7c44e4912adbc8052ea3e6abf4547ab7e8a7"
+source = "git+https://github.com/HyukjinKwon/sail?rev=af4fe206d830af03d8ca5f26ad28e6c570eaa9d0#af4fe206d830af03d8ca5f26ad28e6c570eaa9d0"
 dependencies = [
  "arrow-schema",
  "async-trait",
@@ -7449,7 +7416,7 @@ dependencies = [
 [[package]]
 name = "sail-execution"
 version = "0.6.4"
-source = "git+https://github.com/HyukjinKwon/sail?rev=a20f7c44e4912adbc8052ea3e6abf4547ab7e8a7#a20f7c44e4912adbc8052ea3e6abf4547ab7e8a7"
+source = "git+https://github.com/HyukjinKwon/sail?rev=af4fe206d830af03d8ca5f26ad28e6c570eaa9d0#af4fe206d830af03d8ca5f26ad28e6c570eaa9d0"
 dependencies = [
  "arrow-flight",
  "chrono",
@@ -7494,7 +7461,7 @@ dependencies = [
 [[package]]
 name = "sail-function"
 version = "0.6.4"
-source = "git+https://github.com/HyukjinKwon/sail?rev=a20f7c44e4912adbc8052ea3e6abf4547ab7e8a7#a20f7c44e4912adbc8052ea3e6abf4547ab7e8a7"
+source = "git+https://github.com/HyukjinKwon/sail?rev=af4fe206d830af03d8ca5f26ad28e6c570eaa9d0#af4fe206d830af03d8ca5f26ad28e6c570eaa9d0"
 dependencies = [
  "aes",
  "aes-gcm",
@@ -7514,6 +7481,8 @@ dependencies = [
  "datafusion-physical-expr",
  "datafusion-spark",
  "datasketches",
+ "getrandom 0.2.17",
+ "getrandom 0.3.4",
  "half",
  "jiter",
  "lazy_static",
@@ -7542,7 +7511,7 @@ dependencies = [
 [[package]]
 name = "sail-iceberg"
 version = "0.6.4"
-source = "git+https://github.com/HyukjinKwon/sail?rev=a20f7c44e4912adbc8052ea3e6abf4547ab7e8a7#a20f7c44e4912adbc8052ea3e6abf4547ab7e8a7"
+source = "git+https://github.com/HyukjinKwon/sail?rev=af4fe206d830af03d8ca5f26ad28e6c570eaa9d0#af4fe206d830af03d8ca5f26ad28e6c570eaa9d0"
 dependencies = [
  "apache-avro",
  "arrow-schema",
@@ -7577,7 +7546,7 @@ dependencies = [
 [[package]]
 name = "sail-logical-optimizer"
 version = "0.6.4"
-source = "git+https://github.com/HyukjinKwon/sail?rev=a20f7c44e4912adbc8052ea3e6abf4547ab7e8a7#a20f7c44e4912adbc8052ea3e6abf4547ab7e8a7"
+source = "git+https://github.com/HyukjinKwon/sail?rev=af4fe206d830af03d8ca5f26ad28e6c570eaa9d0#af4fe206d830af03d8ca5f26ad28e6c570eaa9d0"
 dependencies = [
  "datafusion",
  "datafusion-common",
@@ -7587,13 +7556,15 @@ dependencies = [
 [[package]]
 name = "sail-logical-plan"
 version = "0.6.4"
-source = "git+https://github.com/HyukjinKwon/sail?rev=a20f7c44e4912adbc8052ea3e6abf4547ab7e8a7#a20f7c44e4912adbc8052ea3e6abf4547ab7e8a7"
+source = "git+https://github.com/HyukjinKwon/sail?rev=af4fe206d830af03d8ca5f26ad28e6c570eaa9d0#af4fe206d830af03d8ca5f26ad28e6c570eaa9d0"
 dependencies = [
  "comfy-table",
  "datafusion",
  "datafusion-common",
  "datafusion-expr",
  "educe",
+ "getrandom 0.2.17",
+ "getrandom 0.3.4",
  "html-escape",
  "log",
  "sail-common",
@@ -7604,7 +7575,7 @@ dependencies = [
 [[package]]
 name = "sail-object-store"
 version = "0.6.4"
-source = "git+https://github.com/HyukjinKwon/sail?rev=a20f7c44e4912adbc8052ea3e6abf4547ab7e8a7#a20f7c44e4912adbc8052ea3e6abf4547ab7e8a7"
+source = "git+https://github.com/HyukjinKwon/sail?rev=af4fe206d830af03d8ca5f26ad28e6c570eaa9d0#af4fe206d830af03d8ca5f26ad28e6c570eaa9d0"
 dependencies = [
  "async-stream",
  "async-trait",
@@ -7639,7 +7610,7 @@ dependencies = [
 [[package]]
 name = "sail-physical-optimizer"
 version = "0.6.4"
-source = "git+https://github.com/HyukjinKwon/sail?rev=a20f7c44e4912adbc8052ea3e6abf4547ab7e8a7#a20f7c44e4912adbc8052ea3e6abf4547ab7e8a7"
+source = "git+https://github.com/HyukjinKwon/sail?rev=af4fe206d830af03d8ca5f26ad28e6c570eaa9d0#af4fe206d830af03d8ca5f26ad28e6c570eaa9d0"
 dependencies = [
  "datafusion",
  "datafusion-physical-expr",
@@ -7650,12 +7621,14 @@ dependencies = [
 [[package]]
 name = "sail-physical-plan"
 version = "0.6.4"
-source = "git+https://github.com/HyukjinKwon/sail?rev=a20f7c44e4912adbc8052ea3e6abf4547ab7e8a7#a20f7c44e4912adbc8052ea3e6abf4547ab7e8a7"
+source = "git+https://github.com/HyukjinKwon/sail?rev=af4fe206d830af03d8ca5f26ad28e6c570eaa9d0#af4fe206d830af03d8ca5f26ad28e6c570eaa9d0"
 dependencies = [
  "datafusion",
  "datafusion-common",
  "datafusion-expr",
  "futures",
+ "getrandom 0.2.17",
+ "getrandom 0.3.4",
  "lazy_static",
  "sail-catalog",
  "sail-common-datafusion",
@@ -7667,7 +7640,7 @@ dependencies = [
 [[package]]
 name = "sail-plan"
 version = "0.6.4"
-source = "git+https://github.com/HyukjinKwon/sail?rev=a20f7c44e4912adbc8052ea3e6abf4547ab7e8a7#a20f7c44e4912adbc8052ea3e6abf4547ab7e8a7"
+source = "git+https://github.com/HyukjinKwon/sail?rev=af4fe206d830af03d8ca5f26ad28e6c570eaa9d0#af4fe206d830af03d8ca5f26ad28e6c570eaa9d0"
 dependencies = [
  "arrow",
  "arrow-schema",
@@ -7683,6 +7656,9 @@ dependencies = [
  "datafusion-spark",
  "educe",
  "either",
+ "getrandom 0.2.17",
+ "getrandom 0.3.4",
+ "getrandom 0.4.2",
  "half",
  "indexmap 2.14.0",
  "lazy_static",
@@ -7713,7 +7689,7 @@ dependencies = [
 [[package]]
 name = "sail-plan-lakehouse"
 version = "0.6.4"
-source = "git+https://github.com/HyukjinKwon/sail?rev=a20f7c44e4912adbc8052ea3e6abf4547ab7e8a7#a20f7c44e4912adbc8052ea3e6abf4547ab7e8a7"
+source = "git+https://github.com/HyukjinKwon/sail?rev=af4fe206d830af03d8ca5f26ad28e6c570eaa9d0#af4fe206d830af03d8ca5f26ad28e6c570eaa9d0"
 dependencies = [
  "async-trait",
  "datafusion",
@@ -7732,7 +7708,7 @@ dependencies = [
 [[package]]
 name = "sail-python-udf"
 version = "0.6.4"
-source = "git+https://github.com/HyukjinKwon/sail?rev=a20f7c44e4912adbc8052ea3e6abf4547ab7e8a7#a20f7c44e4912adbc8052ea3e6abf4547ab7e8a7"
+source = "git+https://github.com/HyukjinKwon/sail?rev=af4fe206d830af03d8ca5f26ad28e6c570eaa9d0#af4fe206d830af03d8ca5f26ad28e6c570eaa9d0"
 dependencies = [
  "arrow-pyarrow",
  "datafusion",
@@ -7740,6 +7716,8 @@ dependencies = [
  "datafusion-expr",
  "educe",
  "futures",
+ "getrandom 0.2.17",
+ "getrandom 0.3.4",
  "md-5 0.11.0",
  "num-bigint",
  "pyo3",
@@ -7753,7 +7731,7 @@ dependencies = [
 [[package]]
 name = "sail-server"
 version = "0.6.4"
-source = "git+https://github.com/HyukjinKwon/sail?rev=a20f7c44e4912adbc8052ea3e6abf4547ab7e8a7#a20f7c44e4912adbc8052ea3e6abf4547ab7e8a7"
+source = "git+https://github.com/HyukjinKwon/sail?rev=af4fe206d830af03d8ca5f26ad28e6c570eaa9d0#af4fe206d830af03d8ca5f26ad28e6c570eaa9d0"
 dependencies = [
  "axum",
  "fastrace",
@@ -7770,7 +7748,7 @@ dependencies = [
 [[package]]
 name = "sail-session"
 version = "0.6.4"
-source = "git+https://github.com/HyukjinKwon/sail?rev=a20f7c44e4912adbc8052ea3e6abf4547ab7e8a7#a20f7c44e4912adbc8052ea3e6abf4547ab7e8a7"
+source = "git+https://github.com/HyukjinKwon/sail?rev=af4fe206d830af03d8ca5f26ad28e6c570eaa9d0#af4fe206d830af03d8ca5f26ad28e6c570eaa9d0"
 dependencies = [
  "async-trait",
  "chrono",
@@ -7817,7 +7795,7 @@ dependencies = [
 [[package]]
 name = "sail-spark-connect"
 version = "0.6.4"
-source = "git+https://github.com/HyukjinKwon/sail?rev=a20f7c44e4912adbc8052ea3e6abf4547ab7e8a7#a20f7c44e4912adbc8052ea3e6abf4547ab7e8a7"
+source = "git+https://github.com/HyukjinKwon/sail?rev=af4fe206d830af03d8ca5f26ad28e6c570eaa9d0#af4fe206d830af03d8ca5f26ad28e6c570eaa9d0"
 dependencies = [
  "arrow-schema",
  "async-stream",
@@ -7865,7 +7843,7 @@ dependencies = [
 [[package]]
 name = "sail-sql-analyzer"
 version = "0.6.4"
-source = "git+https://github.com/HyukjinKwon/sail?rev=a20f7c44e4912adbc8052ea3e6abf4547ab7e8a7#a20f7c44e4912adbc8052ea3e6abf4547ab7e8a7"
+source = "git+https://github.com/HyukjinKwon/sail?rev=af4fe206d830af03d8ca5f26ad28e6c570eaa9d0#af4fe206d830af03d8ca5f26ad28e6c570eaa9d0"
 dependencies = [
  "chrono",
  "chumsky 0.12.0",
@@ -7880,7 +7858,7 @@ dependencies = [
 [[package]]
 name = "sail-sql-macro"
 version = "0.6.4"
-source = "git+https://github.com/HyukjinKwon/sail?rev=a20f7c44e4912adbc8052ea3e6abf4547ab7e8a7#a20f7c44e4912adbc8052ea3e6abf4547ab7e8a7"
+source = "git+https://github.com/HyukjinKwon/sail?rev=af4fe206d830af03d8ca5f26ad28e6c570eaa9d0#af4fe206d830af03d8ca5f26ad28e6c570eaa9d0"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -7890,7 +7868,7 @@ dependencies = [
 [[package]]
 name = "sail-sql-parser"
 version = "0.6.4"
-source = "git+https://github.com/HyukjinKwon/sail?rev=a20f7c44e4912adbc8052ea3e6abf4547ab7e8a7#a20f7c44e4912adbc8052ea3e6abf4547ab7e8a7"
+source = "git+https://github.com/HyukjinKwon/sail?rev=af4fe206d830af03d8ca5f26ad28e6c570eaa9d0#af4fe206d830af03d8ca5f26ad28e6c570eaa9d0"
 dependencies = [
  "chumsky 0.12.0",
  "either",
@@ -7907,7 +7885,7 @@ dependencies = [
 [[package]]
 name = "sail-telemetry"
 version = "0.6.4"
-source = "git+https://github.com/HyukjinKwon/sail?rev=a20f7c44e4912adbc8052ea3e6abf4547ab7e8a7#a20f7c44e4912adbc8052ea3e6abf4547ab7e8a7"
+source = "git+https://github.com/HyukjinKwon/sail?rev=af4fe206d830af03d8ca5f26ad28e6c570eaa9d0#af4fe206d830af03d8ca5f26ad28e6c570eaa9d0"
 dependencies = [
  "datafusion",
  "env_logger",
@@ -7941,14 +7919,25 @@ dependencies = [
 
 [[package]]
 name = "sail-wasm"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
+ "async-trait",
  "console_error_panic_hook",
+ "datafusion",
+ "getrandom 0.2.17",
  "getrandom 0.3.4",
+ "getrandom 0.4.2",
  "prost",
+ "sail-catalog",
+ "sail-catalog-memory",
  "sail-common",
+ "sail-common-datafusion",
+ "sail-logical-plan",
+ "sail-physical-plan",
+ "sail-plan",
  "sail-spark-connect",
  "wasm-bindgen",
+ "wasm-bindgen-futures",
  "wasm-bindgen-test",
 ]
 
@@ -9772,22 +9761,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "winapi"
-version = "0.3.9"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "5c839a674fcd7a98952e593242ea400abe93992746761e38641405d28b00f419"
-dependencies = [
- "winapi-i686-pc-windows-gnu",
- "winapi-x86_64-pc-windows-gnu",
-]
-
-[[package]]
-name = "winapi-i686-pc-windows-gnu"
-version = "0.4.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ac3b87c63620426dd9b991e5ce0329eff545bccbbb34f3be09ff6fb6ab51b7b6"
-
-[[package]]
 name = "winapi-util"
 version = "0.1.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -9795,12 +9768,6 @@ checksum = "c2a7b1c03c876122aa43f3020e6c3c3ee5c05081c9a00739faf7503aeba10d22"
 dependencies = [
  "windows-sys 0.61.2",
 ]
-
-[[package]]
-name = "winapi-x86_64-pc-windows-gnu"
-version = "0.4.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "712e227841d057c1ee1cd2fb22fa7e5a5461ae8e48fa2ca79ec42cfc1931183f"
 
 [[package]]
 name = "windows-core"
